@@ -1,207 +1,336 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Конверты">
-<title>Конверты — распределение денег</title>
+<meta name="theme-color" content="#6C5CE7">
+<title>Конверты</title>
 <style>
-  :root{
-    --bg:#f4f5fb; --card:#ffffff; --text:#1c1e26; --muted:#7a7f92;
-    --accent:#6366f1; --accent2:#8b5cf6; --ok:#10b981; --warn:#f59e0b; --bad:#ef4444;
-    --shadow:0 4px 20px rgba(30,34,60,.08); --radius:18px;
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; }
+  body {
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;
+    background:#0F1222; color:#EDEEF5; padding-bottom:40px;
   }
-  @media (prefers-color-scheme: dark){
-    :root{ --bg:#14161f; --card:#1e2130; --text:#eef0f6; --muted:#9aa0b5;
-      --shadow:0 4px 20px rgba(0,0,0,.35); }
+  .header {
+    background:linear-gradient(135deg,#6C5CE7,#8E7CF8);
+    padding:24px 20px 20px; border-radius:0 0 24px 24px;
   }
-  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-  body{margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
-    background:var(--bg); color:var(--text); padding-bottom:40px;}
-  header{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff;
-    padding:28px 20px 22px; border-radius:0 0 26px 26px;}
-  header h1{margin:0 0 4px; font-size:22px; font-weight:700;}
-  header .total{font-size:30px; font-weight:800;}
-  header .sub{opacity:.85; font-size:13px; margin-top:2px;}
-  main{max-width:520px; margin:0 auto; padding:16px;}
-  .card{background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow);
-    padding:18px; margin-bottom:14px;}
-  .card h2{margin:0 0 12px; font-size:15px; font-weight:700; color:var(--muted);
-    text-transform:uppercase; letter-spacing:.04em;}
-  .row{display:flex; gap:8px;}
-  input[type=number],input[type=text]{flex:1; min-width:0; padding:12px; font-size:16px;
-    border:1.5px solid #d8dbe8; border-radius:12px; background:transparent; color:var(--text);}
-  input:focus{outline:none; border-color:var(--accent);}
-  button{border:none; border-radius:12px; padding:12px 16px; font-size:15px; font-weight:600;
-    cursor:pointer; background:#e8eaf6; color:var(--text); transition:.15s;}
-  button:active{transform:scale(.96);}
-  .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; width:100%;}
-  .btn-mini{padding:8px 14px; font-size:14px;}
-  .btn-del{background:transparent; color:var(--muted); padding:8px 10px;}
-  .notice{font-size:13px; border-radius:10px; padding:8px 12px; margin-top:10px; display:none;}
-  .notice.warn{display:block; background:rgba(245,158,11,.14); color:#b45309;}
-  .notice.ok{display:block; background:rgba(16,185,129,.14); color:#047857;}
-  .env{display:flex; align-items:center; gap:12px; padding:14px 0; border-bottom:1px solid rgba(128,132,160,.18);}
-  .env:last-child{border-bottom:none;}
-  .dot{width:12px; height:12px; border-radius:50%; flex-shrink:0;}
-  .env .info{flex:1; min-width:0;}
-  .env .name{font-weight:700; font-size:16px; cursor:pointer;}
-  .env .pct{color:var(--muted); font-size:13px;}
-  .env .bal{font-weight:800; font-size:19px; text-align:right; white-space:nowrap;}
-  .env .alloc{font-size:12px; color:var(--ok); text-align:right; white-space:nowrap; min-height:15px;}
-  .env .btns{display:flex; flex-direction:column; gap:6px; align-items:flex-end;}
-  .badge{display:inline-block; font-size:12px; font-weight:700; padding:2px 9px; border-radius:20px;
-    background:#e8eaf6; color:var(--accent); vertical-align:middle; margin-left:6px;}
-  .hint{font-size:12px; color:var(--muted); margin-top:8px; line-height:1.5;}
-  .danger{width:100%; background:transparent; color:var(--bad); border:1.5px dashed var(--bad);}
+  .header h1 { font-size:20px; font-weight:700; color:#fff; }
+  .header .total { font-size:32px; font-weight:800; color:#fff; margin-top:6px; }
+  .header .sub { font-size:13px; color:rgba(255,255,255,.8); margin-top:4px; }
+  .wrap { max-width:520px; margin:0 auto; padding:16px; }
+  .card {
+    background:#1A1E33; border-radius:16px; padding:16px; margin-bottom:16px;
+  }
+  .card h2 { font-size:13px; letter-spacing:.08em; color:#8A90B8; font-weight:700; margin-bottom:12px; }
+  .row { display:flex; gap:8px; }
+  input[type=number] {
+    flex:1; background:#12152A; border:1.5px solid #2A2F52; border-radius:12px;
+    padding:12px 14px; color:#EDEEF5; font-size:16px; outline:none; min-width:0;
+  }
+  input[type=number]:focus { border-color:#8E7CF8; }
+  input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance:none; }
+  button { font-family:inherit; cursor:pointer; border:none; }
+  .btn-main {
+    background:#8E7CF8; color:#fff; font-weight:700; font-size:15px;
+    border-radius:12px; padding:12px 18px;
+  }
+  .btn-main:active { opacity:.8; }
+  .btn-add {
+    width:100%; margin-top:10px; background:#262B4A; color:#B9BFF0;
+    font-size:14px; font-weight:600; border-radius:12px; padding:11px;
+  }
+  .status {
+    margin-top:10px; border-radius:10px; padding:10px 12px; font-size:13px; font-weight:600;
+  }
+  .status.ok { background:rgba(46,204,113,.12); color:#2ECC71; }
+  .status.warn { background:rgba(230,126,34,.14); color:#F0994A; }
+  .hint { font-size:12px; color:#6B71A0; margin-top:10px; line-height:1.5; }
+  .env {
+    display:flex; align-items:center; gap:10px;
+    padding:12px 0; border-bottom:1px solid #23274A;
+  }
+  .env:last-child { border-bottom:none; }
+  .dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+  .env-info { flex:1; min-width:0; cursor:pointer; }
+  .env-name { font-size:15px; font-weight:700; }
+  .env-pct { font-size:12px; color:#8A90B8; margin-top:2px; }
+  .env-balance { text-align:right; }
+  .env-sum { font-size:15px; font-weight:800; }
+  .env-btns { display:flex; align-items:center; gap:6px; margin-top:6px; justify-content:flex-end; }
+  .sq {
+    width:34px; height:30px; border-radius:9px; background:#262B4A;
+    color:#EDEEF5; font-size:18px; font-weight:800; line-height:1;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .sq:active { background:#3A4068; }
+  .sq.plus { color:#5EDB94; }
+  .sq.minus { color:#F2795F; }
+  .sq.del { color:#8A90B8; font-size:15px; width:auto; padding:0 10px; }
+  .edit-panel {
+    background:#12152A; border-radius:12px; padding:12px; margin-top:8px;
+  }
+  .edit-panel .row { margin-top:8px; }
+  .edit-panel input[type=text] {
+    width:100%; background:#1A1E33; border:1.5px solid #2A2F52; border-radius:10px;
+    padding:10px 12px; color:#EDEEF5; font-size:15px; outline:none;
+  }
+  .edit-panel label { font-size:11px; color:#8A90B8; display:block; margin-top:8px; }
+  .modal-back {
+    position:fixed; inset:0; background:rgba(0,0,0,.6); display:none;
+    align-items:center; justify-content:center; z-index:50; padding:20px;
+  }
+  .modal {
+    background:#1A1E33; border-radius:16px; padding:20px; width:100%; max-width:360px;
+  }
+  .modal h3 { font-size:16px; margin-bottom:14px; }
+  .modal input[type=text] {
+    width:100%; background:#12152A; border:1.5px solid #2A2F52; border-radius:10px;
+    padding:11px 12px; color:#EDEEF5; font-size:16px; outline:none; margin-bottom:10px;
+  }
+  .modal input[type=number] { width:100%; }
+  .modal .row { margin-bottom:14px; }
+  .toast {
+    position:fixed; left:50%; bottom:24px; transform:translateX(-50%);
+    background:#2ECC71; color:#062B15; font-weight:700; font-size:14px;
+    padding:10px 18px; border-radius:12px; opacity:0; pointer-events:none;
+    transition:opacity .25s; z-index:99; white-space:nowrap;
+  }
+  .toast.show { opacity:1; }
+  .toast.err { background:#F2795F; color:#3A0D05; }
 </style>
 </head>
 <body>
-<header>
-  <h1>📦 Конверты</h1>
-  <div class="total" id="totalBal">0 ₽</div>
-  <div class="sub">Всего во всех конвертах</div>
-</header>
-<main>
 
+<div class="header">
+  <h1>Конверты</h1>
+  <div class="total" id="total">0,00 ₽</div>
+  <div class="sub">Всего во всех конвертах</div>
+</div>
+
+<div class="wrap">
   <div class="card">
-    <h2>Пополнение и распределение</h2>
+    <h2>ПОПОЛНЕНИЕ И РАСПРЕДЕЛЕНИЕ</h2>
     <div class="row">
-      <input type="number" id="sumInput" inputmode="decimal" placeholder="Сумма, ₽" step="any">
-      <button class="btn-primary" style="width:auto; padding:12px 20px;" onclick="distribute()">Разложить</button>
+      <input type="number" id="amount" inputmode="decimal" placeholder="Сумма, ₽">
+      <button class="btn-main" onclick="distribute()">Разложить</button>
     </div>
-    <div class="notice" id="pctNotice"></div>
+    <div id="status" class="status ok" style="display:none"></div>
     <div class="hint">Нажмите на название конверта, чтобы переименовать его или изменить процент.</div>
   </div>
 
   <div class="card">
-    <h2>Конверты</h2>
+    <h2>КОНВЕРТЫ</h2>
     <div id="envList"></div>
+    <button class="btn-add" onclick="addEnv()">Добавить конверт</button>
   </div>
+</div>
 
-  <div class="card">
-    <h2>Добавить конверт</h2>
+<div class="modal-back" id="modalBack" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <h3 id="modalTitle">Конверт</h3>
+    <label style="font-size:11px;color:#8A90B8;display:block;margin-bottom:6px;">Название</label>
+    <input type="text" id="mName" maxlength="40" placeholder="Название">
+    <label style="font-size:11px;color:#8A90B8;display:block;margin-bottom:6px;">Процент распределения</label>
     <div class="row">
-      <input type="text" id="newName" placeholder="Название (например «Накопления»)">
-      <input type="number" id="newPct" placeholder="%" inputmode="numeric" style="max-width:90px;" min="0" max="100">
-      <button onclick="addEnv()">＋</button>
+      <input type="number" id="mPct" inputmode="decimal" placeholder="%">
+      <button class="btn-main" onclick="saveModal()">Сохранить</button>
     </div>
+    <button class="btn-add" onclick="deleteEnv()" id="delBtn" style="color:#F2795F;">Удалить конверт</button>
   </div>
+</div>
 
-  <button class="danger" onclick="resetAll()">Сбросить всё</button>
-</main>
+<div class="toast" id="toast"></div>
 
 <script>
-const PALETTE=['#6366f1','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#ec4899','#84cc16','#f97316','#14b8a6','#a855f7','#0ea5e9'];
-const KEY='envelopes-app-v1';
-let state;
-try{ state=JSON.parse(localStorage.getItem(KEY)); }catch(e){ state=null; }
-if(!state || !Array.isArray(state.envelopes)){
-  state={nextId:5, envelopes:[
-    {id:1,name:'Питание',percent:30,balance:0},
-    {id:2,name:'Транспорт',percent:15,balance:0},
-    {id:3,name:'Инвестиции',percent:25,balance:0},
-    {id:4,name:'Резерв',percent:30,balance:0}
-  ]};
-  save();
-}
-function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
-function fmt(n){ return n.toLocaleString('ru-RU',{minimumFractionDigits:2, maximumFractionDigits:2})+' ₽'; }
-function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-function envById(id){ return state.envelopes.find(e=>e.id===id); }
+var COLORS = ['#8E7CF8','#2ECC71','#F0A44A','#F2795F','#4AC6F0','#E05AE0','#F0D94A','#5A8FF0'];
+var KEY = 'konverty_v1';
 
-function render(){
-  const list=document.getElementById('envList');
-  const total=state.envelopes.reduce((s,e)=>s+e.balance,0);
-  document.getElementById('totalBal').textContent=fmt(total);
-  list.innerHTML=state.envelopes.map((e,i)=>`
-    <div class="env">
-      <span class="dot" style="background:${PALETTE[i%PALETTE.length]}"></span>
-      <div class="info">
-        <div class="name" onclick="editEnv(${e.id})">${esc(e.name)}</div>
-        <div class="pct">${e.percent}%${total>0? ' · '+fmt(e.balance/total*100)+' от остатка':''}</div>
-      </div>
-      <div style="flex:1"></div>
-      <div class="btns">
-        <div class="bal">${fmt(e.balance)}</div>
-        <div class="alloc" id="alloc${e.id}">${e.lastAlloc? '+'+fmt(e.lastAlloc):''}</div>
-        <div class="row">
-          <button class="btn-mini" onclick="move(${e.id},1)">＋</button>
-          <button class="btn-mini" onclick="move(${e.id},-1)">－</button>
-          <button class="btn-del" onclick="delEnv(${e.id})" title="Удалить конверт">🗑</button>
-        </div>
-      </div>
-    </div>`).join('');
-  const sum=state.envelopes.reduce((s,e)=>s+e.percent,0);
-  const n=document.getElementById('pctNotice');
-  if(sum===100){ n.className='notice ok'; n.textContent='Проценты распределены: 100%'; }
-  else if(sum>100){ n.className='notice warn'; n.textContent='Сумма процентов '+sum+'% — больше 100. При распределении суммы конверты получат деньги пропорционально.'; }
-  else if(sum>0){ n.className='notice warn'; n.textContent='Свободно: '+(100-sum)+'%. Нераспределённая часть просто останется у вас на руках — конверты получат свои проценты полностью.'; }
-  else { n.className=''; n.textContent=''; }
+function load() {
+  try {
+    var d = JSON.parse(localStorage.getItem(KEY));
+    if (d && Array.isArray(d.envs) && d.envs.length) return d;
+  } catch(e) {}
+  return { envs: [
+    { name:'Питание',    pct:30, sum:0 },
+    { name:'Транспорт',  pct:15, sum:0 },
+    { name:'Инвестиции', pct:25, sum:0 },
+    { name:'Накопления', pct:20, sum:0 },
+    { name:'Прочее',     pct:10, sum:0 }
+  ]};
+}
+var data = load();
+
+function save() { localStorage.setItem(KEY, JSON.stringify(data)); }
+
+function fmt(n) {
+  return n.toLocaleString('ru-RU', { minimumFractionDigits:2, maximumFractionDigits:2 }) + ' ₽';
 }
 
-function distribute(){
-  const total=parseFloat(document.getElementById('sumInput').value);
-  if(!total || total<=0) return alert('Введите сумму пополнения.');
-  const envs=state.envelopes;
-  if(!envs.length) return alert('Сначала добавьте хотя бы один конверт.');
-  const kops=Math.round(total*100);
-  const sumP=envs.reduce((s,e)=>s+e.percent,0);
-  let alloc;
-  if(sumP<=0){ alert('Сумма процентов равна нулю — распределять нечего.'); return; }
-  alloc=envs.map(e=>Math.floor(kops*e.percent/sumP));
-  let rest=kops-alloc.reduce((a,b)=>a+b,0);
-  const order=envs.map((e,i)=>({i, frac:(kops*e.percent/sumP)%1})).sort((a,b)=>b.frac-a.frac);
-  let k=0; while(rest>0){ alloc[order[k%order.length].i]++; k++; rest--; }
-  envs.forEach((e,i)=>{ e.balance=Math.round((e.balance*100+alloc[i]))/100; e.lastAlloc=alloc[i]/100; });
-  save(); render();
-  document.getElementById('sumInput').value='';
+function total() {
+  return data.envs.reduce(function(s, e) { return s + e.sum; }, 0);
 }
-function addEnv(){
-  const name=document.getElementById('newName').value.trim();
-  const pct=parseFloat(document.getElementById('newPct').value);
-  if(!name) return alert('Введите название конверта.');
-  if(isNaN(pct)||pct<0||pct>100) return alert('Процент — число от 0 до 100.');
-  state.envelopes.push({id:state.nextId++, name:name, percent:pct, balance:0});
-  document.getElementById('newName').value=''; document.getElementById('newPct').value='';
-  save(); render();
+
+function pctTotal() {
+  return data.envs.reduce(function(s, e) { return s + e.pct; }, 0);
 }
-function editEnv(id){
-  const e=envById(id); if(!e) return;
-  const name=prompt('Название конверта:', e.name); if(name===null) return;
-  const pct=prompt('Процент для этого конверта:', e.percent); if(pct===null) return;
-  const p=parseFloat(pct);
-  if(isNaN(p)||p<0||p>100) return alert('Процент — число от 0 до 100.');
-  e.name=name.trim()||e.name; e.percent=p; save(); render();
+
+function render() {
+  document.getElementById('total').textContent = fmt(total());
+  var st = document.getElementById('status');
+  var pt = pctTotal();
+  if (Math.abs(pt - 100) < 0.001) {
+    st.style.display = 'block'; st.className = 'status ok';
+    st.textContent = 'Проценты распределены: 100%';
+  } else if (pt > 100) {
+    st.style.display = 'block'; st.className = 'status warn';
+    st.textContent = 'Сумма процентов: ' + pt.toFixed(1).replace('.', ',') + '% — превышает 100%';
+  } else {
+    st.style.display = 'block'; st.className = 'status warn';
+    st.textContent = 'Сумма процентов: ' + pt.toFixed(1).replace('.', ',') + '% — остаток ' +
+      (100 - pt).toFixed(1).replace('.', ',') + '% останется нераспределённым';
+  }
+  var box = document.getElementById('envList');
+  box.innerHTML = '';
+  data.envs.forEach(function(e, i) {
+    var div = document.createElement('div');
+    div.className = 'env';
+    var d = document.createElement('div');
+    d.className = 'dot'; d.style.background = COLORS[i % COLORS.length];
+    var info = document.createElement('div');
+    info.className = 'env-info';
+    info.innerHTML = '<div class="env-name"></div><div class="env-pct"></div>';
+    info.querySelector('.env-name').textContent = e.name;
+    info.querySelector('.env-pct').textContent = e.pct.toFixed(1).replace('.', ',').replace(',0','') + '%';
+    info.onclick = function() { openModal(i); };
+    var bal = document.createElement('div');
+    bal.className = 'env-balance';
+    var s = document.createElement('div');
+    s.className = 'env-sum'; s.textContent = fmt(e.sum);
+    var btns = document.createElement('div');
+    btns.className = 'env-btns';
+    var bp = document.createElement('button');
+    bp.className = 'sq plus'; bp.textContent = '+'; bp.title = 'Пополнить';
+    bp.onclick = function() { change(i, +1); };
+    var bm = document.createElement('button');
+    bm.className = 'sq minus'; bm.textContent = '−'; bm.title = 'Списать';
+    bm.onclick = function() { change(i, -1); };
+    var bd = document.createElement('button');
+    bd.className = 'sq del'; bd.textContent = '×'; bd.title = 'Обнулить';
+    bd.onclick = function() { zero(i); };
+    btns.appendChild(bp); btns.appendChild(bm); btns.appendChild(bd);
+    bal.appendChild(s); bal.appendChild(btns);
+    div.appendChild(d); div.appendChild(info); div.appendChild(bal);
+    box.appendChild(div);
+  });
 }
-function move(id,sign){
-  const e=envById(id); if(!e) return;
-  const raw=prompt((sign>0?'Пополнить':'Списать')+' конверт «'+e.name+'» на сумму, ₽:');
-  if(raw===null) return;
-  const v=parseFloat(raw.replace(',','.'));
-  if(isNaN(v)||v<=0) return alert('Введите положительное число.');
-  const nb=e.balance+sign*v;
-  if(nb<-0.001) return alert('В конверте недостаточно денег. Остаток: '+fmt(e.balance));
-  e.balance=Math.round(nb*100)/100; save(); render();
+
+function toast(msg, isErr) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isErr ? ' err' : '');
+  clearTimeout(t._h);
+  t._h = setTimeout(function() { t.className = 'toast' + (isErr ? ' err' : ''); }, 1800);
 }
-function delEnv(id){
-  const e=envById(id); if(!e) return;
-  if(!confirm('Удалить конверт «'+e.name+'»? Остаток '+fmt(e.balance)+' пропадёт.')) return;
-  state.envelopes=state.envelopes.filter(x=>x.id!==id); save(); render();
+
+function askAmount(cb) {
+  var raw = document.getElementById('amount').value.replace(',', '.');
+  var v = parseFloat(raw);
+  if (isNaN(v) || v <= 0) { toast('Введите сумму', true); return; }
+  cb(Math.round(v * 100) / 100);
 }
-function resetAll(){
-  if(!confirm('Обнулить все конверты и настройки?')) return;
-  localStorage.removeItem(KEY);
-  state={nextId:5, envelopes:[
-    {id:1,name:'Питание',percent:30,balance:0},
-    {id:2,name:'Транспорт',percent:15,balance:0},
-    {id:3,name:'Инвестиции',percent:25,balance:0},
-    {id:4,name:'Резерв',percent:30,balance:0}
-  ]};
-  save(); render();
+
+function distribute() {
+  askAmount(function(v) {
+    var pt = pctTotal();
+    if (pt <= 0) { toast('Задайте проценты конвертам', true); return; }
+    var rest = v;
+    var idx = data.envs.map(function(e, i) { return i; });
+    data.envs.forEach(function(e, i) {
+      var part = Math.floor(v * e.pct / pt * 100) / 100;
+      e.sum = Math.round((e.sum + part) * 100) / 100;
+      rest = Math.round((rest - part) * 100) / 100;
+    });
+    var order = idx.slice().sort(function(a, b) {
+      return data.envs[b].pct - data.envs[a].pct;
+    });
+    var k = 0;
+    while (rest >= 0.01) {
+      var i = order[k % order.length];
+      data.envs[i].sum = Math.round((data.envs[i].sum + 0.01) * 100) / 100;
+      rest = Math.round((rest - 0.01) * 100) / 100;
+      k++;
+      if (k > 10000) break;
+    }
+    save(); render();
+    document.getElementById('amount').value = '';
+    toast('Разложено: ' + fmt(v));
+  });
 }
+
+function change(i, sign) {
+  askAmount(function(v) {
+    var e = data.envs[i];
+    var delta = Math.round(v * sign * 100) / 100;
+    if (sign < 0 && e.sum + delta < -0.001) {
+      toast('В конверте только ' + fmt(e.sum), true); return;
+    }
+    e.sum = Math.round((e.sum + delta) * 100) / 100;
+    save(); render();
+    document.getElementById('amount').value = '';
+    toast((sign > 0 ? '+' : '−') + fmt(v) + ' → ' + e.name);
+  });
+}
+
+function zero(i) {
+  var e = data.envs[i];
+  if (e.sum > 0) {
+    e.sum = 0; save(); render();
+    toast(e.name + ': обнулён');
+  } else {
+    toast('Конверт уже пуст', true);
+  }
+}
+
+function addEnv() {
+  data.envs.push({ name:'Новый конверт', pct:0, sum:0 });
+  save(); render(); openModal(data.envs.length - 1);
+}
+
+var cur = -1;
+function openModal(i) {
+  cur = i;
+  var e = data.envs[i];
+  document.getElementById('modalTitle').textContent = 'Конверт ' + (i + 1);
+  document.getElementById('mName').value = e.name;
+  document.getElementById('mPct').value = e.pct;
+  document.getElementById('delBtn').style.display = (data.envs.length > 1) ? 'block' : 'none';
+  document.getElementById('modalBack').style.display = 'flex';
+  document.getElementById('mName').focus();
+}
+function closeModal() { document.getElementById('modalBack').style.display = 'none'; cur = -1; }
+function saveModal() {
+  if (cur < 0) return;
+  var name = document.getElementById('mName').value.trim();
+  if (!name) name = 'Конверт';
+  var pct = parseFloat(String(document.getElementById('mPct').value).replace(',', '.'));
+  if (isNaN(pct) || pct < 0) pct = 0;
+  if (pct > 100) pct = 100;
+  data.envs[cur].name = name;
+  data.envs[cur].pct = Math.round(pct * 10) / 10;
+  save(); render(); closeModal();
+}
+function deleteEnv() {
+  if (cur < 0 || data.envs.length <= 1) return;
+  var name = data.envs[cur].name;
+  data.envs.splice(cur, 1);
+  save(); render(); closeModal();
+  toast('Удалён: ' + name);
+}
+
 render();
 </script>
 </body>
