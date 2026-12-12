@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Конверты">
+<title>Конверты — распределение денег</title>
+<style>
+  :root{
+    --bg:#f4f5fb; --card:#ffffff; --text:#1c1e26; --muted:#7a7f92;
+    --accent:#6366f1; --accent2:#8b5cf6; --ok:#10b981; --warn:#f59e0b; --bad:#ef4444;
+    --shadow:0 4px 20px rgba(30,34,60,.08); --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#14161f; --card:#1e2130; --text:#eef0f6; --muted:#9aa0b5;
+      --shadow:0 4px 20px rgba(0,0,0,.35); }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:var(--bg); color:var(--text); padding-bottom:40px;}
+  header{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff;
+    padding:28px 20px 22px; border-radius:0 0 26px 26px;}
+  header h1{margin:0 0 4px; font-size:22px; font-weight:700;}
+  header .total{font-size:30px; font-weight:800;}
+  header .sub{opacity:.85; font-size:13px; margin-top:2px;}
+  main{max-width:520px; margin:0 auto; padding:16px;}
+  .card{background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:18px; margin-bottom:14px;}
+  .card h2{margin:0 0 12px; font-size:15px; font-weight:700; color:var(--muted);
+    text-transform:uppercase; letter-spacing:.04em;}
+  .row{display:flex; gap:8px;}
+  input[type=number],input[type=text]{flex:1; min-width:0; padding:12px; font-size:16px;
+    border:1.5px solid #d8dbe8; border-radius:12px; background:transparent; color:var(--text);}
+  input:focus{outline:none; border-color:var(--accent);}
+  button{border:none; border-radius:12px; padding:12px 16px; font-size:15px; font-weight:600;
+    cursor:pointer; background:#e8eaf6; color:var(--text); transition:.15s;}
+  button:active{transform:scale(.96);}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; width:100%;}
+  .btn-mini{padding:8px 14px; font-size:14px;}
+  .btn-del{background:transparent; color:var(--muted); padding:8px 10px;}
+  .notice{font-size:13px; border-radius:10px; padding:8px 12px; margin-top:10px; display:none;}
+  .notice.warn{display:block; background:rgba(245,158,11,.14); color:#b45309;}
+  .notice.ok{display:block; background:rgba(16,185,129,.14); color:#047857;}
+  .env{display:flex; align-items:center; gap:12px; padding:14px 0; border-bottom:1px solid rgba(128,132,160,.18);}
+  .env:last-child{border-bottom:none;}
+  .dot{width:12px; height:12px; border-radius:50%; flex-shrink:0;}
+  .env .info{flex:1; min-width:0;}
+  .env .name{font-weight:700; font-size:16px; cursor:pointer;}
+  .env .pct{color:var(--muted); font-size:13px;}
+  .env .bal{font-weight:800; font-size:19px; text-align:right; white-space:nowrap;}
+  .env .alloc{font-size:12px; color:var(--ok); text-align:right; white-space:nowrap; min-height:15px;}
+  .env .btns{display:flex; flex-direction:column; gap:6px; align-items:flex-end;}
+  .badge{display:inline-block; font-size:12px; font-weight:700; padding:2px 9px; border-radius:20px;
+    background:#e8eaf6; color:var(--accent); vertical-align:middle; margin-left:6px;}
+  .hint{font-size:12px; color:var(--muted); margin-top:8px; line-height:1.5;}
+  .danger{width:100%; background:transparent; color:var(--bad); border:1.5px dashed var(--bad);}
+</style>
+</head>
+<body>
+<header>
+  <h1>📦 Конверты</h1>
+  <div class="total" id="totalBal">0 ₽</div>
+  <div class="sub">Всего во всех конвертах</div>
+</header>
+<main>
+
+  <div class="card">
+    <h2>Пополнение и распределение</h2>
+    <div class="row">
+      <input type="number" id="sumInput" inputmode="decimal" placeholder="Сумма, ₽" step="any">
+      <button class="btn-primary" style="width:auto; padding:12px 20px;" onclick="distribute()">Разложить</button>
+    </div>
+    <div class="notice" id="pctNotice"></div>
+    <div class="hint">Нажмите на название конверта, чтобы переименовать его или изменить процент.</div>
+  </div>
+
+  <div class="card">
+    <h2>Конверты</h2>
+    <div id="envList"></div>
+  </div>
+
+  <div class="card">
+    <h2>Добавить конверт</h2>
+    <div class="row">
+      <input type="text" id="newName" placeholder="Название (например «Накопления»)">
+      <input type="number" id="newPct" placeholder="%" inputmode="numeric" style="max-width:90px;" min="0" max="100">
+      <button onclick="addEnv()">＋</button>
+    </div>
+  </div>
+
+  <button class="danger" onclick="resetAll()">Сбросить всё</button>
+</main>
+
+<script>
+const PALETTE=['#6366f1','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#ec4899','#84cc16','#f97316','#14b8a6','#a855f7','#0ea5e9'];
+const KEY='envelopes-app-v1';
+let state;
+try{ state=JSON.parse(localStorage.getItem(KEY)); }catch(e){ state=null; }
+if(!state || !Array.isArray(state.envelopes)){
+  state={nextId:5, envelopes:[
+    {id:1,name:'Питание',percent:30,balance:0},
+    {id:2,name:'Транспорт',percent:15,balance:0},
+    {id:3,name:'Инвестиции',percent:25,balance:0},
+    {id:4,name:'Резерв',percent:30,balance:0}
+  ]};
+  save();
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+function fmt(n){ return n.toLocaleString('ru-RU',{minimumFractionDigits:2, maximumFractionDigits:2})+' ₽'; }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function envById(id){ return state.envelopes.find(e=>e.id===id); }
+
+function render(){
+  const list=document.getElementById('envList');
+  const total=state.envelopes.reduce((s,e)=>s+e.balance,0);
+  document.getElementById('totalBal').textContent=fmt(total);
+  list.innerHTML=state.envelopes.map((e,i)=>`
+    <div class="env">
+      <span class="dot" style="background:${PALETTE[i%PALETTE.length]}"></span>
+      <div class="info">
+        <div class="name" onclick="editEnv(${e.id})">${esc(e.name)}</div>
+        <div class="pct">${e.percent}%${total>0? ' · '+fmt(e.balance/total*100)+' от остатка':''}</div>
+      </div>
+      <div style="flex:1"></div>
+      <div class="btns">
+        <div class="bal">${fmt(e.balance)}</div>
+        <div class="alloc" id="alloc${e.id}">${e.lastAlloc? '+'+fmt(e.lastAlloc):''}</div>
+        <div class="row">
+          <button class="btn-mini" onclick="move(${e.id},1)">＋</button>
+          <button class="btn-mini" onclick="move(${e.id},-1)">－</button>
+          <button class="btn-del" onclick="delEnv(${e.id})" title="Удалить конверт">🗑</button>
+        </div>
+      </div>
+    </div>`).join('');
+  const sum=state.envelopes.reduce((s,e)=>s+e.percent,0);
+  const n=document.getElementById('pctNotice');
+  if(sum===100){ n.className='notice ok'; n.textContent='Проценты распределены: 100%'; }
+  else if(sum>100){ n.className='notice warn'; n.textContent='Сумма процентов '+sum+'% — больше 100. При распределении суммы конверты получат деньги пропорционально.'; }
+  else if(sum>0){ n.className='notice warn'; n.textContent='Свободно: '+(100-sum)+'%. Нераспределённая часть просто останется у вас на руках — конверты получат свои проценты полностью.'; }
+  else { n.className=''; n.textContent=''; }
+}
+
+function distribute(){
+  const total=parseFloat(document.getElementById('sumInput').value);
+  if(!total || total<=0) return alert('Введите сумму пополнения.');
+  const envs=state.envelopes;
+  if(!envs.length) return alert('Сначала добавьте хотя бы один конверт.');
+  const kops=Math.round(total*100);
+  const sumP=envs.reduce((s,e)=>s+e.percent,0);
+  let alloc;
+  if(sumP<=0){ alert('Сумма процентов равна нулю — распределять нечего.'); return; }
+  alloc=envs.map(e=>Math.floor(kops*e.percent/sumP));
+  let rest=kops-alloc.reduce((a,b)=>a+b,0);
+  const order=envs.map((e,i)=>({i, frac:(kops*e.percent/sumP)%1})).sort((a,b)=>b.frac-a.frac);
+  let k=0; while(rest>0){ alloc[order[k%order.length].i]++; k++; rest--; }
+  envs.forEach((e,i)=>{ e.balance=Math.round((e.balance*100+alloc[i]))/100; e.lastAlloc=alloc[i]/100; });
+  save(); render();
+  document.getElementById('sumInput').value='';
+}
+function addEnv(){
+  const name=document.getElementById('newName').value.trim();
+  const pct=parseFloat(document.getElementById('newPct').value);
+  if(!name) return alert('Введите название конверта.');
+  if(isNaN(pct)||pct<0||pct>100) return alert('Процент — число от 0 до 100.');
+  state.envelopes.push({id:state.nextId++, name:name, percent:pct, balance:0});
+  document.getElementById('newName').value=''; document.getElementById('newPct').value='';
+  save(); render();
+}
+function editEnv(id){
+  const e=envById(id); if(!e) return;
+  const name=prompt('Название конверта:', e.name); if(name===null) return;
+  const pct=prompt('Процент для этого конверта:', e.percent); if(pct===null) return;
+  const p=parseFloat(pct);
+  if(isNaN(p)||p<0||p>100) return alert('Процент — число от 0 до 100.');
+  e.name=name.trim()||e.name; e.percent=p; save(); render();
+}
+function move(id,sign){
+  const e=envById(id); if(!e) return;
+  const raw=prompt((sign>0?'Пополнить':'Списать')+' конверт «'+e.name+'» на сумму, ₽:');
+  if(raw===null) return;
+  const v=parseFloat(raw.replace(',','.'));
+  if(isNaN(v)||v<=0) return alert('Введите положительное число.');
+  const nb=e.balance+sign*v;
+  if(nb<-0.001) return alert('В конверте недостаточно денег. Остаток: '+fmt(e.balance));
+  e.balance=Math.round(nb*100)/100; save(); render();
+}
+function delEnv(id){
+  const e=envById(id); if(!e) return;
+  if(!confirm('Удалить конверт «'+e.name+'»? Остаток '+fmt(e.balance)+' пропадёт.')) return;
+  state.envelopes=state.envelopes.filter(x=>x.id!==id); save(); render();
+}
+function resetAll(){
+  if(!confirm('Обнулить все конверты и настройки?')) return;
+  localStorage.removeItem(KEY);
+  state={nextId:5, envelopes:[
+    {id:1,name:'Питание',percent:30,balance:0},
+    {id:2,name:'Транспорт',percent:15,balance:0},
+    {id:3,name:'Инвестиции',percent:25,balance:0},
+    {id:4,name:'Резерв',percent:30,balance:0}
+  ]};
+  save(); render();
+}
+render();
+</script>
+</body>
+</html>
